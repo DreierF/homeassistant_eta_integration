@@ -3,7 +3,7 @@
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from ._api.api_client import endpoint_key  # noqa: F401
-from .const import CUSTOM_UNIT_UNITLESS, DOMAIN
+from .const import CUSTOM_UNIT_UNITLESS, DOMAIN, ENTRY_ID, TERMINAL_DEVICE_ID
 
 
 def entity_unique_id(entry_id: str, key: str) -> str:
@@ -17,13 +17,14 @@ def endpoint_key_from_unique_id(entry_id: str, unique_id: str) -> str | None:
     return unique_id.removeprefix(prefix) if unique_id.startswith(prefix) else None
 
 
-def create_device_info(entry_id: str, device_name: str | None) -> DeviceInfo:
+def create_device_info(config: dict, device_name: str | None) -> DeviceInfo:
     """Create the DeviceInfo for the ETA terminal or one of its functional blocks.
 
     Entities without a functional block, like the error sensors, belong to the
     terminal itself; all others belong to a device per functional block (e.g.
-    "Kessel") that is linked to the terminal.
+    "Kessel") that is linked to the terminal by its device registry id.
     """
+    entry_id = config[ENTRY_ID]
     if device_name is None:
         return DeviceInfo(
             identifiers={(DOMAIN, entry_id)},
@@ -35,7 +36,7 @@ def create_device_info(entry_id: str, device_name: str | None) -> DeviceInfo:
         identifiers={(DOMAIN, f"{entry_id}_{device_name}")},
         name=device_name,
         manufacturer="ETA",
-        via_device=(DOMAIN, entry_id),
+        via_device_id=config[TERMINAL_DEVICE_ID],
     )
 
 

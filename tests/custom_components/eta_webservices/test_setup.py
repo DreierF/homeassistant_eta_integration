@@ -3,8 +3,8 @@
 import re
 
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
-from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.eta_webservices.config_flow import EtaFlowHandler
 from custom_components.eta_webservices.const import (
@@ -187,7 +187,9 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 
 
 async def test_setup_and_unload(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    hass: HomeAssistant,
+    aioclient_mock: AiohttpClientMocker,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     """A config entry loads, exposes its sensor and unloads cleanly."""
     _mock_eta(aioclient_mock, "192.168.0.10")
@@ -213,6 +215,8 @@ async def test_setup_and_unload(
     assert terminal.name == "ETA"
     assert kessel.name == "Kessel"
     assert kessel.via_device_id == terminal.id
+    # Home Assistant 2026.11 reports the deprecated via_device parameter
+    assert "via_device" not in caplog.text
 
     aioclient_mock.mock_calls.clear()
     assert await hass.config_entries.async_unload(entry.entry_id)

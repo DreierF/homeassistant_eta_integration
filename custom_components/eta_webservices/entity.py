@@ -53,7 +53,7 @@ class EtaEntity(Entity):
         if not separator:
             device_name, name = None, endpoint_info["friendly_name"]
         self._attr_name = name
-        self._attr_device_info = create_device_info(config[ENTRY_ID], device_name)
+        self._attr_device_info = create_device_info(config, device_name)
         self._attr_unique_id = entity_unique_id(config[ENTRY_ID], key)
 
     def _create_eta_client(self) -> EtaAPI:
@@ -114,7 +114,7 @@ class EtaErrorEntity(CoordinatorEntity[ETAErrorUpdateCoordinator]):
     ) -> None:
         super().__init__(coordinator)
         self._attr_unique_id = f"{config[ENTRY_ID]}_{unique_id_suffix}"
-        self._attr_device_info = create_device_info(config[ENTRY_ID], None)
+        self._attr_device_info = create_device_info(config, None)
 
     @abstractmethod
     def handle_data_updates(self, data) -> None:  # noqa: D102

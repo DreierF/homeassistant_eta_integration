@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock, patch
 
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.eta_webservices.coordinator import (
     ETAErrorUpdateCoordinator,
@@ -29,7 +29,6 @@ from custom_components.eta_webservices.time import (
     async_setup_entry as time_async_setup_entry,
 )
 from custom_components.eta_webservices.const import (
-    ENTRY_ID,
     ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION,
     CHOSEN_FLOAT_SENSORS,
     CHOSEN_SWITCHES,
@@ -37,10 +36,12 @@ from custom_components.eta_webservices.const import (
     CHOSEN_WRITABLE_SENSORS,
     CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT,
     DOMAIN,
+    ENTRY_ID,
     ERROR_UPDATE_COORDINATOR,
     FLOAT_DICT,
     SENSOR_UPDATE_COORDINATOR,
     SWITCHES_DICT,
+    TERMINAL_DEVICE_ID,
     TEXT_DICT,
     WRITABLE_DICT,
     WRITABLE_UPDATE_COORDINATOR,
@@ -134,6 +135,7 @@ async def _run_test(
     config = {
         CONF_HOST: "192.168.0.25",
         ENTRY_ID: "test_entry_id",
+        TERMINAL_DEVICE_ID: "test_terminal_device_id",
         CONF_PORT: 9091,
         FLOAT_DICT: float_dict,
         TEXT_DICT: text_dict,

@@ -41,7 +41,7 @@ class EtaResendErrorEventsButton(ButtonEntity):
 
         self._attr_translation_key = "send_error_events_btn"
         self._attr_unique_id = f"{config[ENTRY_ID]}_send_events_btn"
-        self._attr_device_info = create_device_info(config[ENTRY_ID], None)
+        self._attr_device_info = create_device_info(config, None)
         self._attr_entity_category = EntityCategory.DIAGNOSTIC
 
     async def async_press(self) -> None:

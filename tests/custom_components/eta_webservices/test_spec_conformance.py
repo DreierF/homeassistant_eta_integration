@@ -20,6 +20,7 @@ from custom_components.eta_webservices.const import (
     CUSTOM_UNIT_TIMESLOT,
     CUSTOM_UNIT_TIMESLOT_PLUS_TEMPERATURE,
     ENTRY_ID,
+    TERMINAL_DEVICE_ID,
 )
 from custom_components.eta_webservices.number import EtaWritableNumberSensor
 from custom_components.eta_webservices.sensor import EtaTimeslotSensor
@@ -116,7 +117,12 @@ async def test_number_writes_raw_values(hass, endpoint_type, value, expected):
     coordinator.data = {"/120/10101/0/0/12345": 20.0}
     coordinator.async_refresh = AsyncMock()
     sensor = EtaWritableNumberSensor(
-        {"host": "192.168.0.25", "port": 8080, ENTRY_ID: "test_entry_id"},
+        {
+            "host": "192.168.0.25",
+            "port": 8080,
+            ENTRY_ID: "test_entry_id",
+            TERMINAL_DEVICE_ID: "test_terminal_device_id",
+        },
         hass,
         "boiler_temp",
         {
@@ -150,7 +156,12 @@ def _timeslot_sensor(hass, unit: str, writable: bool = True) -> EtaTimeslotSenso
     coordinator.data = {"/120/10111/12130/0/1082": "00:00 - 12:00 40"}
     coordinator.async_refresh = AsyncMock()
     sensor = EtaTimeslotSensor(
-        {"host": "192.168.0.25", "port": 8080, ENTRY_ID: "test_entry_id"},
+        {
+            "host": "192.168.0.25",
+            "port": 8080,
+            ENTRY_ID: "test_entry_id",
+            TERMINAL_DEVICE_ID: "test_terminal_device_id",
+        },
         hass,
         "tank_slot",
         {

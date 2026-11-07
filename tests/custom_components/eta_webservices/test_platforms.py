@@ -7,7 +7,7 @@ from homeassistant.components.sensor import SensorStateClass
 from homeassistant.components.sensor.const import DEVICE_CLASS_STATE_CLASSES
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.eta_webservices.number import (
     async_setup_entry as number_async_setup_entry,
@@ -27,7 +27,6 @@ from custom_components.eta_webservices.switch import (
     async_setup_entry as switch_async_setup_entry,
 )
 from custom_components.eta_webservices.const import (
-    ENTRY_ID,
     ADVANCED_OPTIONS_IGNORE_DECIMAL_PLACES_RESTRICTION,
     CHOSEN_FLOAT_SENSORS,
     CHOSEN_SWITCHES,
@@ -35,10 +34,12 @@ from custom_components.eta_webservices.const import (
     CHOSEN_WRITABLE_SENSORS,
     CUSTOM_UNIT_MINUTES_SINCE_MIDNIGHT,
     DOMAIN,
+    ENTRY_ID,
     ERROR_UPDATE_COORDINATOR,
     FLOAT_DICT,
     SENSOR_UPDATE_COORDINATOR,
     SWITCHES_DICT,
+    TERMINAL_DEVICE_ID,
     TEXT_DICT,
     WRITABLE_DICT,
     WRITABLE_UPDATE_COORDINATOR,
@@ -103,6 +104,7 @@ async def test_all_writable_sensors_handled(hass: HomeAssistant, load_fixture):
     config = {
         CONF_HOST: "192.168.0.25",
         ENTRY_ID: "test_entry_id",
+        TERMINAL_DEVICE_ID: "test_terminal_device_id",
         CONF_PORT: 9091,
         WRITABLE_DICT: writable_dict,
         FLOAT_DICT: float_dict,
@@ -179,6 +181,7 @@ async def test_all_non_writable_sensors_handled(hass: HomeAssistant, load_fixtur
     config = {
         CONF_HOST: "192.168.0.25",
         ENTRY_ID: "test_entry_id",
+        TERMINAL_DEVICE_ID: "test_terminal_device_id",
         CONF_PORT: 9091,
         WRITABLE_DICT: writable_dict,
         FLOAT_DICT: float_dict,
@@ -270,6 +273,7 @@ async def test_all_writable_and_non_writable_sensors_handled(
     config = {
         CONF_HOST: "192.168.0.25",
         ENTRY_ID: "test_entry_id",
+        TERMINAL_DEVICE_ID: "test_terminal_device_id",
         CONF_PORT: 9091,
         WRITABLE_DICT: writable_dict,
         FLOAT_DICT: float_dict,
@@ -334,6 +338,7 @@ async def test_sensor_platform_skips_duplicate_unique_ids(
     config = {
         CONF_HOST: "192.168.0.25",
         ENTRY_ID: "test_entry_id",
+        TERMINAL_DEVICE_ID: "test_terminal_device_id",
         CONF_PORT: 9091,
         WRITABLE_DICT: writable_dict,
         FLOAT_DICT: float_dict,
@@ -375,7 +380,12 @@ async def test_float_sensor_state_classes(hass: HomeAssistant, load_fixture):
     float_dict = load_fixture("api_assignment_reference_values_v12.json")["float_dict"]
     coordinator = MagicMock()
     coordinator.data = {}
-    config = {CONF_HOST: "192.168.0.25", CONF_PORT: 8080, ENTRY_ID: "test_entry_id"}
+    config = {
+        CONF_HOST: "192.168.0.25",
+        CONF_PORT: 8080,
+        ENTRY_ID: "test_entry_id",
+        TERMINAL_DEVICE_ID: "test_terminal_device_id",
+    }
 
     sensors = {
         key: EtaFloatSensor(config, hass, key, endpoint, coordinator)

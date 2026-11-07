@@ -2,7 +2,11 @@
 
 # pyright: reportTypedDictNotRequiredAccess=false
 
-from custom_components.eta_webservices.const import DOMAIN
+from custom_components.eta_webservices.const import (
+    DOMAIN,
+    ENTRY_ID,
+    TERMINAL_DEVICE_ID,
+)
 from custom_components.eta_webservices.utils import (
     create_device_info,
     endpoint_key,
@@ -13,19 +17,22 @@ from custom_components.eta_webservices.utils import (
 
 def test_create_device_info_with_device_name():
     """A functional block becomes its own device below the terminal."""
-    info = create_device_info("entry1", "Kessel")
+    info = create_device_info(
+        {ENTRY_ID: "entry1", TERMINAL_DEVICE_ID: "terminal1"}, "Kessel"
+    )
     assert info["name"] == "Kessel"
     assert (DOMAIN, "entry1_Kessel") in info["identifiers"]
-    assert info["via_device"] == (DOMAIN, "entry1")
+    assert info["via_device_id"] == "terminal1"
+    assert "via_device" not in info
     assert info["manufacturer"] == "ETA"
 
 
 def test_create_device_info_without_device_name():
     """Omitting device_name yields the terminal device itself."""
-    info = create_device_info("entry1", None)
+    info = create_device_info({ENTRY_ID: "entry1"}, None)
     assert info["name"] == "ETA"
     assert (DOMAIN, "entry1") in info["identifiers"]
-    assert "via_device" not in info
+    assert "via_device_id" not in info
     assert info["configuration_url"] == "https://www.meineta.at"
 
 

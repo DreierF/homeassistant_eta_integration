@@ -18,6 +18,7 @@ from .const import (
     PENDING_UPDATE_COORDINATOR,
     REQUEST_SEMAPHORE,
     SENSOR_UPDATE_COORDINATOR,
+    TERMINAL_DEVICE_ID,
     UPDATE_INTERVAL,
     WRITABLE_UPDATE_COORDINATOR,
 )
@@ -74,11 +75,12 @@ async def async_setup_entry(hass: core.HomeAssistant, entry: EtaConfigEntry) -> 
     config[ENTRY_ID] = entry.entry_id
 
     # Register the terminal before the platforms, as the devices of the
-    # functional blocks reference it via via_device.
-    dr.async_get(hass).async_get_or_create(
+    # functional blocks reference it by its device registry id.
+    terminal = dr.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id,
-        **create_device_info(entry.entry_id, None),
+        **create_device_info(config, None),
     )
+    config[TERMINAL_DEVICE_ID] = terminal.id
 
     error_coordinator = ETAErrorUpdateCoordinator(hass, config, entry)
     sensor_coordinator = ETASensorUpdateCoordinator(hass, config, entry)

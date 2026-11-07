@@ -59,6 +59,8 @@ INVISIBLE_UNITS = [
 ]
 
 ENTRY_ID = "entry_id"
+# Device registry id of the ETA terminal, the via device of all functional blocks
+TERMINAL_DEVICE_ID = "terminal_device_id"
 MAX_PARALLEL_REQUESTS = "max_parallel_requests"
 REQUEST_SEMAPHORE = "request_semaphore"
 UPDATE_INTERVAL = "update_interval"

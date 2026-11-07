@@ -19,11 +19,12 @@ jobs:
           - name: latest HA
             python-version: "3.14"
             requirements: -r requirements_test.txt
-          # Oldest Home Assistant supported according to hacs.json
-          - name: HA 2025.5
-            python-version: "3.13"
+          # Oldest Home Assistant supported according to hacs.json; the same as
+          # the newest until dependabot moves requirements_test.txt past it
+          - name: HA 2026.11
+            python-version: "3.14"
             requirements: >-
-              "pytest-homeassistant-custom-component==0.13.246" "pycares<4.9" xmltodict
+              "pytest-homeassistant==2026.11.0" xmltodict
     steps:
       - name: Checkout
         uses: actions/checkout@v7
