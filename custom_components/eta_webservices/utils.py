@@ -1,5 +1,7 @@
 """Various utility functions."""
 
+from typing import Any
+
 from homeassistant.helpers.device_registry import DeviceInfo
 
 from ._api.api_client import endpoint_key  # noqa: F401
@@ -17,6 +19,20 @@ def endpoint_key_from_unique_id(entry_id: str, unique_id: str) -> str | None:
     return unique_id.removeprefix(prefix) if unique_id.startswith(prefix) else None
 
 
+def terminal_device_fields(entry_id: str) -> dict[str, Any]:
+    """Return the device registry fields of the ETA terminal.
+
+    A plain dict, so the terminal can also be registered directly: from Home
+    Assistant 2026.12 on, unpacking a DeviceInfo is deprecated.
+    """
+    return {
+        "identifiers": {(DOMAIN, entry_id)},
+        "name": "ETA",
+        "manufacturer": "ETA",
+        "configuration_url": "https://www.meineta.at",
+    }
+
+
 def create_device_info(config: dict, device_name: str | None) -> DeviceInfo:
     """Create the DeviceInfo for the ETA terminal or one of its functional blocks.
 
@@ -26,12 +42,7 @@ def create_device_info(config: dict, device_name: str | None) -> DeviceInfo:
     """
     entry_id = config[ENTRY_ID]
     if device_name is None:
-        return DeviceInfo(
-            identifiers={(DOMAIN, entry_id)},
-            name="ETA",
-            manufacturer="ETA",
-            configuration_url="https://www.meineta.at",
-        )
+        return DeviceInfo(**terminal_device_fields(entry_id))
     return DeviceInfo(
         identifiers={(DOMAIN, f"{entry_id}_{device_name}")},
         name=device_name,

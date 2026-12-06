@@ -1,4 +1,4 @@
 # Tracks the newest Home Assistant release; dependabot bumps the pin.
 # pytest-homeassistant is versioned like Home Assistant itself.
-pytest-homeassistant==2026.11.0
+pytest-homeassistant==2026.12.0
 xmltodict

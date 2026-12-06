@@ -217,6 +217,8 @@ async def test_setup_and_unload(
     assert kessel.via_device_id == terminal.id
     # Home Assistant 2026.11 reports the deprecated via_device parameter
     assert "via_device" not in caplog.text
+    # Home Assistant 2026.12 reports unpacking or reading a DeviceInfo like a dict
+    assert "device infos are dataclasses" not in caplog.text
 
     aioclient_mock.mock_calls.clear()
     assert await hass.config_entries.async_unload(entry.entry_id)

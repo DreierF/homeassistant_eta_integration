@@ -30,7 +30,7 @@ from .coordinator import (
     ETAWritableUpdateCoordinator,
 )
 from .services import async_setup_services
-from .utils import create_device_info
+from .utils import terminal_device_fields
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
@@ -78,7 +78,7 @@ async def async_setup_entry(hass: core.HomeAssistant, entry: EtaConfigEntry) -> 
     # functional blocks reference it by its device registry id.
     terminal = dr.async_get(hass).async_get_or_create(
         config_entry_id=entry.entry_id,
-        **create_device_info(config, None),
+        **terminal_device_fields(entry.entry_id),
     )
     config[TERMINAL_DEVICE_ID] = terminal.id
 
