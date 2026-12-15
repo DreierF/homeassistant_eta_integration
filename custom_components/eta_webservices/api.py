@@ -199,7 +199,8 @@ class EtaAPI:
 
         :param sensor_list: Dict[url, Dict[str, bool]] of sensors to query the data for
         :param variable_set: Optional set of the same URIs to read with a single
-            request; falls back to one request per variable if that fails
+            request; falls back to one request per variable if that fails, and
+            for the variables the set lacks
         :return: List of all data
         :rtype: Dict[str, Any]
         """
@@ -215,7 +216,15 @@ class EtaAPI:
                     err,
                 )
             else:
-                return self._http.parse_all_data(raw_data, sensor_list)
+                data = self._http.parse_all_data(raw_data, sensor_list)
+                missing = {
+                    uri: force_handlings
+                    for uri, force_handlings in sensor_list.items()
+                    if uri not in raw_data
+                }
+                if missing:
+                    data.update(await self._http.get_all_data(missing))
+                return data
         return await self._http.get_all_data(sensor_list)
 
     async def delete_variable_set(self, variable_set: VariableSet) -> None:

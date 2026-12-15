@@ -54,17 +54,20 @@ class VariableSet:
                 f"The terminal refused to create variable set {self.name}: {err}"
             ) from err
 
+        await self._add(http, self.uris)
+        self._created = True
+
+    async def _add(self, http: APIClient, uris: list[str]) -> None:
         results = await asyncio.gather(
-            *(http.put_request(resource_path(self._path, uri)) for uri in self.uris),
+            *(http.put_request(resource_path(self._path, uri)) for uri in uris),
             return_exceptions=True,
         )
-        for uri, result in zip(self.uris, results, strict=True):
-            # Such variables are missing from reads and count as failed.
+        for uri, result in zip(uris, results, strict=True):
+            # Such variables are missing from reads until they are added again.
             if isinstance(result, BaseException):
                 _LOGGER.debug(
                     "Could not add %s to variable set %s: %r", uri, self.name, result
                 )
-        self._created = True
 
     async def _read(self, http: APIClient) -> dict[str, dict]:
         response = await http.get_request(self._path)
@@ -80,7 +83,22 @@ class VariableSet:
         }
 
     async def read(self, http: APIClient) -> dict[str, dict]:
-        """Return the raw <variable> elements keyed by the URIs of the set."""
+        """Return the raw <variable> elements keyed by the URIs of the set.
+
+        Variables missing from the set, e.g. because the terminal failed to add
+        one while the set was created, are added again for the next read.
+        Otherwise they would stay missing until reading the whole set fails.
+        """
+        raw = await self._read_or_recreate(http)
+        missing = [uri for uri in self.uris if uri not in raw]
+        if missing:
+            _LOGGER.debug(
+                "Variable set %s lacks %s, adding them again", self.name, missing
+            )
+            await self._add(http, missing)
+        return raw
+
+    async def _read_or_recreate(self, http: APIClient) -> dict[str, dict]:
         if not self._created:
             await self._create(http)
             return await self._read(http)

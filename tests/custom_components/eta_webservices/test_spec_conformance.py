@@ -261,6 +261,18 @@ def _variable(uri: str, raw: int) -> str:
     )
 
 
+def _value_response(uri: str, raw: int):
+    response = AsyncMock()
+    response.text = AsyncMock(
+        return_value=(
+            f'<?xml version="1.0" encoding="utf-8"?><eta version="1.0" {NS}>'
+            f'<value uri="{uri}" strValue="{raw}" unit="" decPlaces="0" '
+            f'scaleFactor="1" advTextOffset="1802">{raw}</value></eta>'
+        )
+    )
+    return response
+
+
 async def test_variable_set_is_created_and_read():
     """The set is created with its variables and read with one request."""
     http = MagicMock()
@@ -302,6 +314,72 @@ async def test_variable_set_is_recreated_after_reboot():
 
     assert raw["/112/10021/0/0/12112"]["#text"] == "1803"
     assert http.put_request.await_count == 4
+
+
+async def test_variable_set_adds_missing_variables_again():
+    """A variable the terminal failed to add is added again for the next read.
+
+    Otherwise it stays missing until reading the whole set fails.
+    """
+    http = MagicMock()
+    http.delete_request = AsyncMock()
+    busy = ClientResponseError(MagicMock(), (), status=503)
+    http.put_request = AsyncMock(side_effect=[None, None, busy, None])
+    http.get_request = AsyncMock(
+        side_effect=[
+            _vars_response(_variable("112/10021/0/0/12112", 1802)),
+            _vars_response(
+                _variable("112/10021/0/0/12112", 1802),
+                _variable("112/10021/0/0/12113", 1803),
+            ),
+        ]
+    )
+    variable_set = VariableSet(
+        "haset", ["/112/10021/0/0/12112", "/112/10021/0/0/12113"]
+    )
+
+    raw = await variable_set.read(http)
+    assert list(raw) == ["/112/10021/0/0/12112"]
+    raw = await variable_set.read(http)
+
+    assert raw["/112/10021/0/0/12113"]["#text"] == "1803"
+    assert [call.args for call in http.put_request.await_args_list] == [
+        ("/user/vars/haset",),
+        ("/user/vars/haset/112/10021/0/0/12112",),
+        ("/user/vars/haset/112/10021/0/0/12113",),
+        ("/user/vars/haset/112/10021/0/0/12113",),
+    ]
+    http.delete_request.assert_awaited_once()
+
+
+async def test_variables_missing_from_set_are_read_one_by_one():
+    """A variable the set lacks is read on its own instead of losing its value."""
+    api = EtaAPI(AsyncMock(spec=ClientSession), "192.168.0.1", 8080)
+    api._http.delete_request = AsyncMock()
+    api._http.put_request = AsyncMock(
+        side_effect=[None, None, TimeoutError(), TimeoutError()]
+    )
+    responses = {
+        "/user/vars/haset": _vars_response(_variable("112/10021/0/0/12112", 1802)),
+        "/user/var/112/10021/0/0/12113": _value_response(
+            "/user/var/112/10021/0/0/12113", 1803
+        ),
+    }
+    api._http.get_request = AsyncMock(side_effect=lambda suffix: responses[suffix])
+    variable_set = VariableSet(
+        "haset", ["/112/10021/0/0/12112", "/112/10021/0/0/12113"]
+    )
+
+    data = await api.get_all_data(
+        {"/112/10021/0/0/12112": {}, "/112/10021/0/0/12113": {}},
+        variable_set=variable_set,
+    )
+
+    assert data == {"/112/10021/0/0/12112": "1802", "/112/10021/0/0/12113": "1803"}
+    assert [call.args for call in api._http.get_request.await_args_list] == [
+        ("/user/vars/haset",),
+        ("/user/var/112/10021/0/0/12113",),
+    ]
 
 
 async def test_variable_set_refused_by_terminal():
