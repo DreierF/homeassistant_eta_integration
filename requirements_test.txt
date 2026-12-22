@@ -1,4 +1,6 @@
 # Tracks the newest Home Assistant release; dependabot bumps the pin.
 # pytest-homeassistant is versioned like Home Assistant itself.
-pytest-homeassistant==2026.12.3
+# The bluetooth extra pins habluetooth to the version Home Assistant ships; its
+# fixtures patch habluetooth internals and break with the newest release.
+pytest-homeassistant[bluetooth]==2026.12.3
 xmltodict
