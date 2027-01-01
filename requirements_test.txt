@@ -2,5 +2,5 @@
 # pytest-homeassistant is versioned like Home Assistant itself.
 # The bluetooth extra pins habluetooth to the version Home Assistant ships; its
 # fixtures patch habluetooth internals and break with the newest release.
-pytest-homeassistant[bluetooth]==2026.12.3
+pytest-homeassistant[bluetooth]==2026.12.4
 xmltodict
